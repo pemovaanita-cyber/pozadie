@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Odpočet do Vianoc</title>
+  <style>
+    :root{ --bg: rgba(0,0,0,0.45); --card: rgba(255,255,255,0.06); }
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial}
+    body{
+      background-image: url('data:image/png;base64,REPLACED_BASE64_CONTENT');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      display:flex;align-items:center;justify-content:center;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,0.6)
+    }
+    .card{backdrop-filter: blur(6px) saturate(120%); background: linear-gradient(135deg, rgba(0,0,0,0.35), rgba(0,0,0,0.2)); padding:28px;border-radius:16px;max-width:900px;width:92%;box-shadow:0 8px 30px rgba(0,0,0,0.45)}
+    h1{margin:0;font-size:clamp(20px,4vw,44px);letter-spacing:0.02em}
+    .count{font-weight:700;margin-top:8px;font-size:clamp(36px,8vw,120px);line-height:1}
+    .sub{margin-top:6px;font-size:clamp(12px,2.6vw,18px);opacity:0.95}
+    .controls{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+    button{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.08);color:#fff;padding:8px 12px;border-radius:10px;cursor:pointer}
+    footer{margin-top:14px;font-size:12px;opacity:0.85}
+    @media (max-width:520px){.card{padding:18px}}
+  </style>
+</head>
+<body>
+  <div class="card" role="main">
+    <h1>Do Vianoc ostáva:</h1>
+    <div id="count" class="count">— dní —:--:--</div>
+    <div class="sub">Cieľový dátum: <strong id="targetLabel">24. decembra 2025 (00:00 CET)</strong></div>
+    <div class="controls">
+      <button id="toggleFormat">Zobraziť len dni</button>
+      <button id="downloadBtn">Stiahnuť ako obrázok</button>
+    </div>
+    <footer>Pozadie: vtipné IT × Vianoce • (dynamický odpočet aktualizovaný v prehliadači)</footer>
+  </div>
+
+<script>
+// Nastavenie cieľového dátumu: 24. decembra 2025 00:00 CET (UTC+1)
+const target = new Date('2025-12-24T00:00:00+01:00');
+const countEl = document.getElementById('count');
+const toggleBtn = document.getElementById('toggleFormat');
+let daysOnly = false;
+
+function update(){
+  const now = new Date();
+  let diff = target - now;
+  if(diff < 0){
+    countEl.textContent = 'Veselé Vianoce! 🎄';
+    return;
+  }
+  const sec = Math.floor(diff/1000) % 60;
+  const min = Math.floor(diff/1000/60) % 60;
+  const hrs = Math.floor(diff/1000/3600) % 24;
+  const days = Math.floor(diff/1000/3600/24);
+  if(daysOnly){
+    countEl.textContent = days + (days===1? ' deň' : ' dní');
+  } else {
+    // formát DDD HH:MM:SS
+    const hh = String(hrs).padStart(2,'0');
+    const mm = String(min).padStart(2,'0');
+    const ss = String(sec).padStart(2,'0');
+    countEl.textContent = days + ' dní ' + hh + ':' + mm + ':' + ss;
+  }
+}
+
+setInterval(update, 1000);
+update();
+
+toggleBtn.addEventListener('click', ()=>{
+  daysOnly = !daysOnly;
+  toggleBtn.textContent = daysOnly ? 'Zobraziť aj hodiny' : 'Zobraziť len dni';
+  update();
+});
+
+// jednoduché stiahnutie screenshotu (canvas) z aktuálnej stránky
+document.getElementById('downloadBtn').addEventListener('click', async ()=>{
+  try{
+    const svg = `data:text/html;charset=utf-8,${encodeURIComponent(document.documentElement.outerHTML)}`;
+    // open in new tab so user can save, browsers limit direct file creation
+    window.open(svg, '_blank');
+  }catch(e){
+    alert('Chyba pri príprave na stiahnutie: '+e.message);
+  }
+});
+</script>
+</body>
+</html>
